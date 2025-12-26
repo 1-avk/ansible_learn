@@ -1,0 +1,6 @@
+---
+- name: reload firewalld
+  ansible.builtin.service:
+    name: firewalld
+    state: reloaded
+  when: os_firewalld_enable | bool

@@ -1,0 +1,21 @@
+---
+- name: Enterprise JFrog Artifactory install (RHEL 8)
+  hosts: artifactory
+  become: true
+  gather_facts: true
+
+  pre_tasks:
+    - name: Assert supported OS (RHEL 8)
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.os_family == "RedHat"
+          - ansible_facts.distribution_major_version | int == 8
+        fail_msg: "This repository supports RHEL 8 only."
+
+  roles:
+    - role: os_baseline_rhel8
+    - role: artifactory_install_rpm
+    - role: artifactory_config_system
+    - role: webserver_tls_nginx
+      when: nginx_enable | bool
+    - role: artifactory_post_config

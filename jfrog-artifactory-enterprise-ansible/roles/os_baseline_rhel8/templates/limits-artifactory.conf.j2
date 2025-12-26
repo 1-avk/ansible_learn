@@ -1,0 +1,5 @@
+# Managed by Ansible
+{{ artifactory_service_user }} soft nofile {{ os_limits_nofile }}
+{{ artifactory_service_user }} hard nofile {{ os_limits_nofile }}
+{{ artifactory_service_user }} soft nproc  {{ os_limits_nproc }}
+{{ artifactory_service_user }} hard nproc  {{ os_limits_nproc }}

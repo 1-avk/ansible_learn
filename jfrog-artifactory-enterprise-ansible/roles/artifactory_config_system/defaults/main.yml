@@ -1,0 +1,12 @@
+---
+jfrog_home: "/opt/jfrog"
+artifactory_service_name: "artifactory"
+artifactory_service_user: "artifactory"
+artifactory_service_group: "artifactory"
+
+artifactory_shared_db:
+  type: "postgresql"
+  driver: "org.postgresql.Driver"
+  url: "jdbc:postgresql://db:5432/artifactorydb"
+  username: "artifactory"
+  password: "change-me"

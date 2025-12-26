@@ -1,0 +1,25 @@
+---
+- name: Wait for Artifactory UI to become reachable
+  ansible.builtin.uri:
+    url: "{{ artifactory_health_url }}"
+    method: GET
+    validate_certs: "{{ artifactory_validate_certs }}"
+    return_content: false
+    status_code: [200, 302, 401, 403]
+  register: _health
+  retries: 40
+  delay: 15
+  until: _health.status in [200, 302, 401, 403]
+  changed_when: false
+
+- name: Validate Artifactory is responding (system ping)
+  ansible.builtin.uri:
+    url: "{{ artifactory_base_url }}/artifactory/api/system/ping"
+    method: GET
+    user: "{{ artifactory_admin_user }}"
+    password: "{{ artifactory_admin_password }}"
+    force_basic_auth: true
+    validate_certs: "{{ artifactory_validate_certs }}"
+    status_code: [200]
+  register: _ping
+  changed_when: false

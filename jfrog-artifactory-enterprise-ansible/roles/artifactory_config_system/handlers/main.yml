@@ -1,0 +1,5 @@
+---
+- name: restart artifactory
+  ansible.builtin.service:
+    name: "{{ artifactory_service_name }}"
+    state: restarted

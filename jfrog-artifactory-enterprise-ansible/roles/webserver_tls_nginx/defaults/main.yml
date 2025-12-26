@@ -1,0 +1,9 @@
+---
+nginx_listen_port: 443
+nginx_server_name: "artifactory.example.com"
+
+nginx_tls_cert_path: "/etc/pki/tls/certs/artifactory.crt"
+nginx_tls_key_path: "/etc/pki/tls/private/artifactory.key"
+nginx_tls_chain_path: "/etc/pki/tls/certs/ca-chain.crt"
+
+artifactory_upstream: "http://127.0.0.1:8082"

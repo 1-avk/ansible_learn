@@ -1,0 +1,82 @@
+---
+# ===========
+# Global vars (qa)
+# ===========
+
+# JFrog paths
+jfrog_home: "/opt/jfrog"
+
+# Artifactory RPM (pin to your target)
+artifactory_pkg_name: "jfrog-artifactory-pro"
+artifactory_version: "7.125.9"
+
+# Service name (RPM installs systemd service)
+artifactory_service_name: "artifactory"
+
+# Service user/group (RPM typically creates these; keep configurable)
+artifactory_service_user: "artifactory"
+artifactory_service_group: "artifactory"
+
+# OS baseline packages
+os_packages_common:
+  - curl
+  - unzip
+  - tar
+  - jq
+  - ca-certificates
+  - policycoreutils-python-utils
+
+# Firewalld
+os_firewalld_enable: true
+os_firewalld_ports:
+  - { port: 8082, proto: tcp }
+  - { port: 8081, proto: tcp }
+  - { port: 443,  proto: tcp }
+
+# Limits (tune per enterprise policy)
+os_limits_nofile: 65535
+os_limits_nproc: 65535
+
+# JFrog RPM repo
+jfrog_repo_baseurl: "https://releases.jfrog.io/artifactory/artifactory-pro-rpms"
+jfrog_repo_gpgcheck: false
+
+# ===========
+# Database (production: external DB)
+# ===========
+artifactory_shared_db:
+  type: "postgresql"
+  driver: "org.postgresql.Driver"
+  url: "jdbc:postgresql://postgres.qa.internal:5432/artifactorydb"
+  username: "artifactory_user"
+  password: "{{ vault_artifactory_db_password }}"
+
+# ===========
+# Reverse proxy / TLS
+# ===========
+nginx_enable: true
+artifactory_fqdn: "artifactory.qa.example.com"
+
+nginx_listen_port: 443
+nginx_server_name: "{{ artifactory_fqdn }}"
+
+# Provide certs via your PKI automation; these are file paths on the host
+nginx_tls_cert_path: "/etc/pki/tls/certs/artifactory.crt"
+nginx_tls_key_path: "/etc/pki/tls/private/artifactory.key"
+nginx_tls_chain_path: "/etc/pki/tls/certs/ca-chain.crt"
+
+# Upstream: Router port
+artifactory_router_port: 8082
+artifactory_upstream: "http://127.0.0.1:{{ artifactory_router_port }}"
+
+# ===========
+# Post config (API)
+# ===========
+artifactory_base_url: "https://{{ artifactory_fqdn }}"
+artifactory_health_url: "{{ artifactory_base_url }}/ui/"
+
+artifactory_admin_user: "admin"
+artifactory_admin_password: "{{ vault_artifactory_admin_password }}"
+
+# validate TLS from node -> itself; set false if private CA and not installed yet
+artifactory_validate_certs: true

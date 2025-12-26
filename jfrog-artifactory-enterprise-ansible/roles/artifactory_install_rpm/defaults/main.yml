@@ -1,0 +1,9 @@
+---
+jfrog_home: "/opt/jfrog"
+
+artifactory_version: "7.125.9"
+artifactory_pkg_name: "jfrog-artifactory-pro"
+artifactory_service_name: "artifactory"
+
+jfrog_repo_baseurl: "https://releases.jfrog.io/artifactory/artifactory-pro-rpms"
+jfrog_repo_gpgcheck: false

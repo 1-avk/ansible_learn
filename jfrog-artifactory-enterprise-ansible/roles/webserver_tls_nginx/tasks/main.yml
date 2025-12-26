@@ -1,0 +1,39 @@
+---
+- name: Install nginx
+  ansible.builtin.dnf:
+    name: nginx
+    state: present
+
+- name: Validate certificate files exist (fail fast)
+  ansible.builtin.stat:
+    path: "{{ item }}"
+  loop:
+    - "{{ nginx_tls_cert_path }}"
+    - "{{ nginx_tls_key_path }}"
+    - "{{ nginx_tls_chain_path }}"
+  register: _certs
+
+- name: Assert TLS files exist
+  ansible.builtin.assert:
+    that:
+      - _certs.results | map(attribute='stat.exists') | list | min
+    fail_msg: "TLS cert/key/chain file missing on host. Place certs at the configured paths."
+
+- name: Deploy nginx reverse proxy config
+  ansible.builtin.template:
+    src: nginx-artifactory.conf.j2
+    dest: /etc/nginx/conf.d/artifactory.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: restart nginx
+
+- name: Validate nginx config
+  ansible.builtin.command: nginx -t
+  changed_when: false
+
+- name: Ensure nginx enabled and running
+  ansible.builtin.service:
+    name: nginx
+    enabled: true
+    state: started

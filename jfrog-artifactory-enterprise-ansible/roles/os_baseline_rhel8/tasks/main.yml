@@ -1,0 +1,45 @@
+---
+- name: Ensure common packages installed
+  ansible.builtin.dnf:
+    name: "{{ os_packages_common }}"
+    state: present
+  when: os_packages_common | length > 0
+
+- name: Ensure JFrog home exists
+  ansible.builtin.file:
+    path: "{{ jfrog_home }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Configure limits for Artifactory service user
+  ansible.builtin.template:
+    src: limits-artifactory.conf.j2
+    dest: "/etc/security/limits.d/99-artifactory.conf"
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Ensure firewalld installed (optional)
+  ansible.builtin.dnf:
+    name: firewalld
+    state: present
+  when: os_firewalld_enable | bool
+
+- name: Ensure firewalld enabled and running (optional)
+  ansible.builtin.service:
+    name: firewalld
+    enabled: true
+    state: started
+  when: os_firewalld_enable | bool
+
+- name: Open required ports in firewalld (optional)
+  ansible.posix.firewalld:
+    port: "{{ item.port }}/{{ item.proto }}"
+    permanent: true
+    state: enabled
+    immediate: true
+  loop: "{{ os_firewalld_ports }}"
+  when: os_firewalld_enable | bool
+  notify: reload firewalld

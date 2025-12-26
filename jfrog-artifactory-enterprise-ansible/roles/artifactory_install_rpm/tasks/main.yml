@@ -1,0 +1,30 @@
+---
+- name: Ensure JFROG_HOME is set system-wide
+  ansible.builtin.copy:
+    dest: /etc/profile.d/jfrog.sh
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      # Managed by Ansible
+      export JFROG_HOME={{ jfrog_home }}
+
+- name: Install JFrog Artifactory RPM repo file
+  ansible.builtin.template:
+    src: jfrog-artifactory-pro-rpms.repo.j2
+    dest: /etc/yum.repos.d/jfrog-artifactory-pro-rpms.repo
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Install Artifactory package (pinned version)
+  ansible.builtin.dnf:
+    name: "{{ artifactory_pkg_name }}-{{ artifactory_version }}"
+    state: present
+    update_cache: true
+
+- name: Enable Artifactory service (do not start yet)
+  ansible.builtin.service:
+    name: "{{ artifactory_service_name }}"
+    enabled: true
+    state: stopped

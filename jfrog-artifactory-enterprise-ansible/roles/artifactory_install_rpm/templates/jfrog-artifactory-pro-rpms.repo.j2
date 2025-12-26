@@ -1,0 +1,7 @@
+# Managed by Ansible
+[jfrog-artifactory-pro-rpms]
+name=JFrog Artifactory Pro RPMs
+baseurl={{ jfrog_repo_baseurl }}
+enabled=1
+gpgcheck={{ 1 if jfrog_repo_gpgcheck else 0 }}
+repo_gpgcheck=0

@@ -1,0 +1,8 @@
+---
+artifactory_base_url: "https://artifactory.example.com"
+artifactory_health_url: "https://artifactory.example.com/ui/"
+
+artifactory_admin_user: "admin"
+artifactory_admin_password: ""
+
+artifactory_validate_certs: true

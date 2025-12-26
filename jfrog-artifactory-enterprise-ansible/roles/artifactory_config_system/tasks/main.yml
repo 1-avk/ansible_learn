@@ -1,0 +1,22 @@
+---
+- name: Ensure system config directory exists
+  ansible.builtin.file:
+    path: "{{ jfrog_home }}/artifactory/var/etc"
+    state: directory
+    owner: "{{ artifactory_service_user }}"
+    group: "{{ artifactory_service_group }}"
+    mode: "0750"
+
+- name: Render system.yaml (database/shared settings)
+  ansible.builtin.template:
+    src: system.yaml.j2
+    dest: "{{ jfrog_home }}/artifactory/var/etc/system.yaml"
+    owner: "{{ artifactory_service_user }}"
+    group: "{{ artifactory_service_group }}"
+    mode: "0600"
+  notify: restart artifactory
+
+- name: Start Artifactory service
+  ansible.builtin.service:
+    name: "{{ artifactory_service_name }}"
+    state: started

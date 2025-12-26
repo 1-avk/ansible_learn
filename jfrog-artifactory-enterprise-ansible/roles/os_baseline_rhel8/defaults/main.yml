@@ -1,0 +1,11 @@
+---
+jfrog_home: "/opt/jfrog"
+artifactory_service_user: "artifactory"
+artifactory_service_group: "artifactory"
+
+os_packages_common: []
+os_firewalld_enable: false
+os_firewalld_ports: []
+
+os_limits_nofile: 65535
+os_limits_nproc: 65535
